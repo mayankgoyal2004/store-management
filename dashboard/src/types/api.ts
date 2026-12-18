@@ -318,13 +318,24 @@ export interface ApiEmployee {
   }[];
 }
 
+export interface ApiPermissionItem {
+  id: string;
+  resource: string;
+  action: string;
+  name: string;
+  key: string;
+  description: string | null;
+}
+
 export interface ApiRoleTemplate {
   id: string;
   name: string;
   roleType: ApiRoleType;
   scope: ApiRoleScope;
   priority: number;
-  permissions: { name: string; key: string }[];
+  isSystem?: boolean;
+  isLocked?: boolean;
+  permissions: { id?: string; name: string; key: string; description?: string | null }[];
 }
 
 export interface ApiShiftTemplate {

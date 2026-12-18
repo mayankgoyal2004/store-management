@@ -108,6 +108,16 @@ export async function resolveEffectiveAuth(
     }
   }
 
+  const hasSuperAdminRole = orgRoles.some((r) => r.roleType === "SUPER_ADMIN");
+  if (hasSuperAdminRole) {
+    const allPerms = await prisma.permission.findMany({
+      select: { resource: true, action: true },
+    });
+    for (const p of allPerms) {
+      orgPermissions.add(permKey(p.resource, p.action));
+    }
+  }
+
   const isOrgWide = orgRoles.length > 0;
   const storePermissions = new Map<number, Set<string>>();
   const storeMap = new Map<number, AccessibleStoreSummary>();

@@ -18,6 +18,10 @@ import {
   staffRoleAssignmentsRoutes,
 } from "./assignments.js";
 import staffShiftsRoutes from "./shifts.js";
+import {
+  staffPermissionsReadRoutes,
+  staffRolesUpdateRoutes,
+} from "./roles.js";
 
 async function adminStaffRouteGroup(fastify: FastifyInstance) {
   fastify.register(staffReadRoutes, { prefix: "/read" });
@@ -31,6 +35,8 @@ async function adminStaffRouteGroup(fastify: FastifyInstance) {
   fastify.register(staffPlacementsRoutes, { prefix: "/placements" });
   fastify.register(staffRoleAssignmentsRoutes, { prefix: "/assignments" });
   fastify.register(staffRolesReadRoutes, { prefix: "/roles" });
+  fastify.register(staffRolesUpdateRoutes, { prefix: "/roles" });
+  fastify.register(staffPermissionsReadRoutes, { prefix: "/permissions" });
   fastify.register(staffShiftTemplatesReadRoutes, { prefix: "/shift-templates" });
   fastify.register(staffShiftsReadRoutes, { prefix: "/shifts" });
   fastify.register(staffShiftsRoutes, { prefix: "/shifts" });

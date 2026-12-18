@@ -775,7 +775,7 @@ export async function productDeleteRoutes(fastify: FastifyInstance) {
   fastify.post(
     "/bulk",
     {
-      preHandler: [fastify.verifySession, fastify.authorizeAction("PRODUCT", "ARCHIVE")],
+      preHandler: [fastify.verifySession, fastify.authorizeAction("PRODUCT", "DELETE")],
       schema: { tags: ["Catalog"], summary: "Bulk permanently delete unused products" },
     },
     async (request, reply) => {
@@ -832,7 +832,7 @@ export async function productDeleteRoutes(fastify: FastifyInstance) {
   fastify.post(
     "/:id",
     {
-      preHandler: [fastify.verifySession, fastify.authorizeAction("PRODUCT", "ARCHIVE")],
+      preHandler: [fastify.verifySession, fastify.authorizeAction("PRODUCT", "DELETE")],
       schema: { tags: ["Catalog"], summary: "Permanently delete unused product" },
     },
     async (request, reply) => {

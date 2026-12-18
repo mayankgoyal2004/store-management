@@ -16,6 +16,7 @@ import { OutletScopeHint } from '@/components/ui/outlet-scope-hint';
 import { Dialog } from '@/components/ui/dialog';
 import { Input, PasswordInput, Select } from '@/components/ui/input';
 import { formatDate, formatINR, formatPhoneMask } from '@/lib/utils';
+import { RolesPermissionsPage } from '@/pages/RolesPermissionsPage';
 
 type TabKey = 'stores' | 'staff' | 'counters' | 'shifts' | 'roles';
 
@@ -46,7 +47,6 @@ export function StoresStaffPage({ initialTab = 'stores' }: { initialTab?: TabKey
   const { scopedStoreId: scopedStoreFilter, isAllOutlets, scopeLabel } = useOutletScope();
 
   const [tab, setTab] = React.useState<TabKey>(initialTab);
-  const [expandedRoles, setExpandedRoles] = React.useState<Record<string, boolean>>({});
   React.useEffect(() => {
     setTab(initialTab);
   }, [initialTab]);
@@ -1093,47 +1093,8 @@ export function StoresStaffPage({ initialTab = 'stores' }: { initialTab?: TabKey
         </div>
       )}
 
-      {/* ROLES MATRIX TAB (Read-only API Reference) */}
-      {tab === 'roles' && canReadRoles && (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-          {roles.map((r) => {
-            const isExpanded = Boolean(expandedRoles[r.id]);
-            const visiblePerms = isExpanded ? r.permissions : r.permissions.slice(0, 10);
-            return (
-              <div key={r.id} className="rounded-lg border border-border bg-card p-4 text-xs space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold text-sm">{r.name}</span>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] text-muted-foreground">
-                      {r.permissions.length} perms
-                    </span>
-                    <Badge tone={r.scope === 'ORGANIZATION' ? 'blue' : 'emerald'}>{r.scope}</Badge>
-                  </div>
-                </div>
-                <div className="text-[11px] font-mono text-muted-foreground">{r.roleType}</div>
-                <div className="flex flex-wrap gap-1 pt-1">
-                  {visiblePerms.map((p) => (
-                    <Badge key={p.key} tone="slate" className="text-[10px]">
-                      {p.name}
-                    </Badge>
-                  ))}
-                  {r.permissions.length > 10 && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setExpandedRoles((prev) => ({ ...prev, [r.id]: !isExpanded }))
-                      }
-                      className="inline-flex items-center rounded-full border border-border bg-muted/60 px-2 py-0.5 text-[10px] font-medium text-foreground hover:bg-muted cursor-pointer"
-                    >
-                      {isExpanded ? 'Show less' : `+${r.permissions.length - 10} more`}
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
+      {/* ROLES & PERMISSIONS MATRIX TAB */}
+      {tab === 'roles' && canReadRoles && <RolesPermissionsPage />}
 
       {/* Store Create / Edit Modal */}
       <Dialog

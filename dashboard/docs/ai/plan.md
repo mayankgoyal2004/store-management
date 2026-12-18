@@ -100,3 +100,15 @@ The existing demo login implementation is recorded in the [dashboard task log](c
 ## [2026-12-15] Customers Module Live API Integration
 
 - `CustomersOffersPage` customers directory: React Hook Form + Zod validation, `222-222-2222` phone mask, server `page`/`limit`/`search` with debounce, Active / Recycle Bin tabs, and `RowActionsMenu` (Edit / Move to Recycle Bin / Restore). Customer code is server-generated; membership tier is not shown on create/edit. Offers remain deferred until their endpoints are ready.
+
+
+## [2026-12-18] User Roles & Permissions Page (`/roles`)
+
+- **New Page (`RolesPermissionsPage.tsx`) & Route (`/roles`):** Dedicated card-grid RBAC management view matching the reference layout:
+  - Global search bar (`Search roles or permissions...`).
+  - 3-column responsive grid of Role cards (`Super Admin`, `Store Owner`, `Store Manager`, `Inventory Manager`, `Accountant`, `Cashier`).
+  - Per-card header with enabled count (`X / Y permissions enabled`), per-role permission search, `Collapse all` / `Expand all`, and grouped collapsible modules.
+  - Group-level toggle switch (with `partial` badge when partially enabled) and individual permission toggle switches showing label + `permission.name` / `RESOURCE:ACTION`.
+  - **Super Admin** card shows all permissions enabled and is locked (no toggles/modifications allowed).
+  - Live mutation via `erpApi.updateRolePermissions` (`PUT /admin/staff/roles/update/:id`) with optimistic/immediate query invalidation (`['roles']`, `['auth-me']`).
+- **Sidebar & Navigation (`AppShell.tsx`, `router.tsx`, `StoresStaffPage.tsx`):** Add `Roles & Permissions` under Business Management (`/roles`, `ROLE:READ`) and link from `StoresStaffPage` Roles tab.

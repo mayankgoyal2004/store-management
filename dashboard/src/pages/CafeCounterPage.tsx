@@ -75,6 +75,11 @@ export function CafeCounterPage() {
   const [payMethod, setPayMethod] = React.useState<ApiTenderMethod>('UPI');
   const [payAmount, setPayAmount] = React.useState('');
   const [openingFloat, setOpeningFloat] = React.useState('500');
+  const [closingCash, setClosingCash] = React.useState('');
+  const [closeNotes, setCloseNotes] = React.useState('');
+  const [cashEventType, setCashEventType] = React.useState<'PAID_IN' | 'PAID_OUT' | 'SAFE_DROP'>('PAID_OUT');
+  const [cashEventAmount, setCashEventAmount] = React.useState('');
+  const [cashEventReason, setCashEventReason] = React.useState('');
   const [registerModalOpen, setRegisterModalOpen] = React.useState(false);
   const [lastSale, setLastSale] = React.useState<ApiSale | null>(null);
   const [customizeItem, setCustomizeItem] = React.useState<ApiCafeBoardItem | null>(null);
@@ -188,6 +193,54 @@ export function CafeCounterPage() {
       await queryClient.invalidateQueries({ queryKey: ['pos-registers', storeId] });
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : 'Failed to open till'),
+  });
+
+  React.useEffect(() => {
+    if (registerModalOpen && openSession) {
+      setClosingCash(String(openSession.liveDrawerCash));
+    }
+  }, [registerModalOpen, openSession]);
+
+  const closeSessionMut = useMutation({
+    mutationFn: () =>
+      erpApi.closeRegisterSession(
+        storeId,
+        openSession!.id,
+        {
+          actualClosingCash: closingCash.trim() === '' ? openSession!.liveDrawerCash : Number(closingCash),
+          closeNotes: closeNotes.trim() || null,
+        },
+        newIdempotencyKey('cafe-close')
+      ),
+    onSuccess: async () => {
+      toast.success('Cafe cash register closed');
+      setClosingCash('');
+      setCloseNotes('');
+      setRegisterModalOpen(false);
+      await queryClient.invalidateQueries({ queryKey: ['pos-registers', storeId] });
+    },
+    onError: (err) => toast.error(err instanceof ApiError ? err.message : 'Failed to close till'),
+  });
+
+  const cashEventMut = useMutation({
+    mutationFn: () =>
+      erpApi.postCashDrawerEvent(
+        storeId,
+        openSession!.id,
+        {
+          eventType: cashEventType,
+          amount: Number(cashEventAmount),
+          reason: cashEventReason.trim() || cashEventType.replace('_', ' '),
+        },
+        newIdempotencyKey('cafe-drawer')
+      ),
+    onSuccess: async () => {
+      toast.success('Cash drawer event posted');
+      setCashEventAmount('');
+      setCashEventReason('');
+      await queryClient.invalidateQueries({ queryKey: ['pos-registers', storeId] });
+    },
+    onError: (err) => toast.error(err instanceof ApiError ? err.message : 'Failed to post drawer event'),
   });
 
   const checkoutMut = useMutation({
@@ -569,19 +622,103 @@ export function CafeCounterPage() {
 
       <Dialog open={registerModalOpen} onClose={() => setRegisterModalOpen(false)} title="Cash register">
         {openSession ? (
-          <div className="space-y-2 text-sm">
-            <p>
-              Till <span className="font-mono font-semibold">{openSession.register?.code}</span> is open.
-            </p>
-            <p className="text-muted-foreground">
-              Close the till from the grocery POS Terminal if needed. Cafe uses the same counter sessions.
-            </p>
-            <Link
-              to="/pos"
-              className="inline-flex h-8 w-full items-center justify-center rounded-md border border-border bg-card px-3 text-xs font-medium hover:bg-muted"
-            >
-              Open POS Terminal
-            </Link>
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-3 rounded-lg bg-muted/40 p-3 text-sm">
+              <div>
+                <div className="text-xs text-muted-foreground">Register</div>
+                <div className="font-mono font-semibold">{openSession.register?.code ?? 'CAFE-01'}</div>
+              </div>
+              <div>
+                <div className="text-xs text-muted-foreground">Opening Float</div>
+                <div className="font-mono font-semibold">{formatINR(openSession.openingFloat)}</div>
+              </div>
+              <div>
+                <div className="text-xs text-muted-foreground">Cash Sales</div>
+                <div className="font-mono font-semibold text-emerald-700">{formatINR(openSession.cashSalesTotal)}</div>
+              </div>
+              <div>
+                <div className="text-xs text-muted-foreground">Cash Refunds</div>
+                <div className="font-mono font-semibold text-rose-700">{formatINR(openSession.cashRefundsTotal)}</div>
+              </div>
+              <div>
+                <div className="text-xs text-muted-foreground">Paid In / Out</div>
+                <div className="font-mono text-xs">
+                  +{formatINR(openSession.paidInTotal)} / -{formatINR(openSession.paidOutTotal + (openSession.safeDropTotal ?? 0))}
+                </div>
+              </div>
+              <div>
+                <div className="text-xs text-muted-foreground">Expected Drawer Cash</div>
+                <div className="font-mono font-bold">{formatINR(openSession.liveDrawerCash)}</div>
+              </div>
+            </div>
+
+            <div className="border-t border-border pt-3 space-y-2">
+              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Drawer Cash Event</div>
+              <div className="grid grid-cols-3 gap-2">
+                <Select
+                  value={cashEventType}
+                  onChange={(e) => setCashEventType(e.target.value as 'PAID_IN' | 'PAID_OUT' | 'SAFE_DROP')}
+                >
+                  <option value="PAID_IN">Paid In (+)</option>
+                  <option value="PAID_OUT">Paid Out (-)</option>
+                  <option value="SAFE_DROP">Safe Drop (-)</option>
+                </Select>
+                <Input
+                  type="number"
+                  step="0.01"
+                  placeholder="Amount"
+                  value={cashEventAmount}
+                  onChange={(e) => setCashEventAmount(e.target.value)}
+                />
+                <Input
+                  placeholder="Reason"
+                  value={cashEventReason}
+                  onChange={(e) => setCashEventReason(e.target.value)}
+                />
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => cashEventMut.mutate()}
+                disabled={cashEventMut.isPending || !cashEventAmount || Number(cashEventAmount) <= 0}
+              >
+                {cashEventMut.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+                Post Cash Event
+              </Button>
+            </div>
+
+            <div className="border-t border-border pt-3 space-y-2">
+              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Close Register</div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-muted-foreground">Counted Cash (₹)</label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    placeholder={String(openSession.liveDrawerCash)}
+                    value={closingCash}
+                    onChange={(e) => setClosingCash(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-muted-foreground">Close notes</label>
+                  <Input
+                    placeholder="End of shift…"
+                    value={closeNotes}
+                    onChange={(e) => setCloseNotes(e.target.value)}
+                  />
+                </div>
+              </div>
+              <Button
+                variant="destructive"
+                className="w-full"
+                onClick={() => closeSessionMut.mutate()}
+                disabled={closeSessionMut.isPending || (closingCash.trim() !== '' && Number(closingCash) < 0)}
+              >
+                {closeSessionMut.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
+                Close Cash Register
+              </Button>
+            </div>
           </div>
         ) : registers.length === 0 ? (
           <div className="space-y-3 text-sm">

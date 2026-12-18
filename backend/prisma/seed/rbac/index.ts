@@ -53,22 +53,27 @@ const PERMISSION_CATALOG: PermissionSpec[] = [
   { resource: "SHIFT", action: "UPDATE", name: "shift.update", description: "Update staff shifts" },
 
   { resource: "ROLE", action: "READ", name: "role.read", description: "View role templates and permissions" },
+  { resource: "ROLE", action: "UPDATE", name: "role.update", description: "Modify role permissions" },
   { resource: "PERMISSION", action: "READ", name: "permission.read", description: "View permission catalog" },
 
   { resource: "CATEGORY", action: "CREATE", name: "category.create", description: "Create categories" },
   { resource: "CATEGORY", action: "READ", name: "category.read", description: "View categories" },
   { resource: "CATEGORY", action: "UPDATE", name: "category.update", description: "Update categories" },
   { resource: "CATEGORY", action: "ARCHIVE", name: "category.archive", description: "Archive categories" },
+  { resource: "CATEGORY", action: "DELETE", name: "category.delete", description: "Permanently delete categories" },
 
   { resource: "BRAND", action: "CREATE", name: "brand.create", description: "Create brands" },
   { resource: "BRAND", action: "READ", name: "brand.read", description: "View brands" },
   { resource: "BRAND", action: "UPDATE", name: "brand.update", description: "Update brands" },
   { resource: "BRAND", action: "ARCHIVE", name: "brand.archive", description: "Archive brands" },
+  { resource: "BRAND", action: "DELETE", name: "brand.delete", description: "Permanently delete brands" },
 
   { resource: "PRODUCT", action: "CREATE", name: "product.create", description: "Create products" },
   { resource: "PRODUCT", action: "READ", name: "product.read", description: "View products" },
   { resource: "PRODUCT", action: "UPDATE", name: "product.update", description: "Update products" },
   { resource: "PRODUCT", action: "ARCHIVE", name: "product.archive", description: "Archive products" },
+  { resource: "PRODUCT", action: "DELETE", name: "product.delete", description: "Permanently delete products" },
+  { resource: "PRODUCT", action: "EXPORT", name: "product.export", description: "Export product catalog" },
 
   { resource: "STORE_PRODUCT", action: "READ", name: "store_product.read", description: "View outlet availability and overrides" },
   { resource: "STORE_PRODUCT", action: "UPDATE", name: "store_product.update", description: "Update outlet availability and overrides" },
@@ -111,6 +116,21 @@ const PERMISSION_CATALOG: PermissionSpec[] = [
   { resource: "RETURN", action: "READ", name: "return.read", description: "View linked customer returns and credit notes" },
   { resource: "RETURN", action: "CREATE", name: "return.create", description: "Initiate linked customer returns" },
   { resource: "RETURN", action: "APPROVE", name: "return.approve", description: "Approve and post linked customer returns and refunds" },
+
+  { resource: "PURCHASE_ORDER", action: "CREATE", name: "purchase_order.create", description: "Create purchase orders" },
+  { resource: "PURCHASE_ORDER", action: "READ", name: "purchase_order.read", description: "View purchase orders" },
+  { resource: "PURCHASE_ORDER", action: "UPDATE", name: "purchase_order.update", description: "Update purchase orders" },
+  { resource: "PURCHASE_ORDER", action: "APPROVE", name: "purchase_order.approve", description: "Approve and receive purchase orders" },
+
+  { resource: "TRANSFER", action: "CREATE", name: "transfer.create", description: "Create inter-store stock transfers" },
+  { resource: "TRANSFER", action: "READ", name: "transfer.read", description: "View stock transfers" },
+  { resource: "TRANSFER", action: "UPDATE", name: "transfer.update", description: "Update stock transfers" },
+  { resource: "TRANSFER", action: "APPROVE", name: "transfer.approve", description: "Approve and receive stock transfers" },
+
+  { resource: "EXPENSE", action: "CREATE", name: "expense.create", description: "Record store expenses" },
+  { resource: "EXPENSE", action: "READ", name: "expense.read", description: "View store expenses" },
+  { resource: "EXPENSE", action: "UPDATE", name: "expense.update", description: "Update store expenses" },
+  { resource: "EXPENSE", action: "APPROVE", name: "expense.approve", description: "Approve store expenses" },
 
   { resource: "DASHBOARD", action: "READ", name: "dashboard.read", description: "View operational dashboard" },
   { resource: "REPORT", action: "READ", name: "report.read", description: "View reports" },

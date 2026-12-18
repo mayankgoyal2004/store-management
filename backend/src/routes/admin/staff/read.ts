@@ -335,7 +335,11 @@ export async function staffRolesReadRoutes(fastify: FastifyInstance) {
           include: {
             permissions: {
               where: { effect: "ALLOW" },
-              include: { permission: { select: { name: true, resource: true, action: true } } },
+              include: {
+                permission: {
+                  select: { id: true, name: true, resource: true, action: true, description: true },
+                },
+              },
             },
           },
           orderBy: { priority: "desc" },
@@ -349,9 +353,13 @@ export async function staffRolesReadRoutes(fastify: FastifyInstance) {
             roleType: r.roleType,
             scope: r.scope,
             priority: r.priority,
+            isSystem: r.isSystem,
+            isLocked: r.roleType === "SUPER_ADMIN",
             permissions: r.permissions.map((rp) => ({
+              id: String(rp.permission.id),
               name: rp.permission.name,
               key: `${rp.permission.resource}:${rp.permission.action}`,
+              description: rp.permission.description,
             })),
           })),
         });

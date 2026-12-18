@@ -114,3 +114,13 @@ export const updateShiftSchema = z
     notes: z.string().trim().max(250).optional().nullable(),
   })
   .strict();
+
+export const roleIdParamSchema = z.object({
+  id: z.coerce.number().int().positive(),
+});
+
+export const updateRolePermissionsSchema = z
+  .object({
+    permissionKeys: z.array(z.string().trim().min(1)).max(500),
+  })
+  .strict();

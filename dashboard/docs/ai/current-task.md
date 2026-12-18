@@ -4,6 +4,16 @@
 
 ## Completed Log
 
+- **[2026-12-18 12:25 +05:30] User Roles & Permissions matrix page (`/roles`)**
+  - Plan: `dashboard/docs/ai/plan.md` § User Roles & Permissions Page (`/roles`).
+  - Created `src/pages/RolesPermissionsPage.tsx` with global search, 3-column role card grid, per-role search, `Collapse all` / `Expand all`, module groups with `partial` badge + group-level toggle, individual permission toggles, and locked `Super Admin` (`86/86` all permissions enabled, no modifications).
+  - Wired `erpApi.listPermissions` / `erpApi.updateRolePermissions`, `/roles` route in `router.tsx`, `User Roles & Permissions` in `AppShell.tsx` under Business Management, and replaced the old read-only Roles tab in `StoresStaffPage.tsx`.
+  - Verified `cd dashboard && npm run build` (`tsc && vite build`) exited with code `0`.
+
+- **[2026-12-18 12:05 +05:30] Cafe Counter independent Cash Register management**
+  - Replaced the grocery POS redirect in `src/pages/CafeCounterPage.tsx` with full Cafe till management: live drawer breakdown (`Opening Float`, `Cash Sales`, `Cash Refunds`, `Paid In / Out`, `Expected Drawer Cash`), `Paid In / Paid Out / Safe Drop` drawer events (`erpApi.postCashDrawerEvent`), and `Close Cash Register` (`erpApi.closeRegisterSession`) with pre-filled editable `Counted Cash (₹)` and `Close notes`.
+  - Verified `cd dashboard && npm run build` (`tsc && vite build`) exited with code `0`.
+
 - **[2026-12-17 18:20 +05:30] Product delete: no POS-history skip**
   - Confirm dialogs warn that sale/return lines + menu/offers are removed with the SKU.
 

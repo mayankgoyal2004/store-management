@@ -101,6 +101,12 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
         icon: UserCog,
         requiredPerms: ['EMPLOYEE:READ', 'SHIFT:READ', 'ROLE:READ'],
       },
+      {
+        label: 'User Roles & Permissions',
+        to: '/roles',
+        icon: ShieldCheck,
+        requiredPerms: ['ROLE:READ'],
+      },
     ],
   },
   {

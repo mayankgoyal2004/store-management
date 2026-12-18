@@ -19,6 +19,7 @@ import {
   ApiOffer,
   ApiOfferScope,
   ApiOfferType,
+  ApiPermissionItem,
   ApiProduct,
   ApiProductUnit,
   ApiRegisterKind,
@@ -265,6 +266,15 @@ export const erpApi = {
     }),
 
   listRoles: () => apiRequest<ApiItemResponse<ApiRoleTemplate[]>>('/admin/staff/roles/read'),
+
+  listPermissions: () =>
+    apiRequest<ApiItemResponse<ApiPermissionItem[]>>('/admin/staff/permissions/read'),
+
+  updateRolePermissions: (roleId: string, permissionKeys: string[]) =>
+    apiRequest<ApiItemResponse<ApiRoleTemplate>>(`/admin/staff/roles/update/${roleId}`, {
+      method: 'PUT',
+      body: { permissionKeys },
+    }),
 
   listShiftTemplates: () =>
     apiRequest<ApiItemResponse<ApiShiftTemplate[]>>('/admin/staff/shift-templates/read'),

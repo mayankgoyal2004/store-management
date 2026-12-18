@@ -6,6 +6,7 @@ import { CatalogMetaPage } from '@/pages/CatalogMetaPage';
 import { ProcurementPage } from '@/pages/ProcurementPage';
 import { CustomersOffersPage } from '@/pages/CustomersOffersPage';
 import { StoresStaffPage } from '@/pages/StoresStaffPage';
+import { RolesPermissionsPage } from '@/pages/RolesPermissionsPage';
 import { InventoryPage } from '@/pages/InventoryPage';
 import { AdminPage } from '@/pages/AdminPage';
 import { PosTerminalPage } from '@/pages/PosTerminalPage';
@@ -112,6 +113,15 @@ const routeTree = rootRoute.addChildren([
     component: () => (
       <Guarded requiredPerms={['EMPLOYEE:READ', 'SHIFT:READ', 'ROLE:READ']}>
         <StoresStaffPage initialTab="staff" />
+      </Guarded>
+    ),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/roles',
+    component: () => (
+      <Guarded requiredPerms={['ROLE:READ']}>
+        <RolesPermissionsPage />
       </Guarded>
     ),
   }),

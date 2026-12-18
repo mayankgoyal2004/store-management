@@ -4,6 +4,12 @@
 
 ## Completed Log
 
+- **[2026-12-18 12:25 +05:30] Dynamic Roles & Permissions catalog + role update API**
+  - Plan: `backend/docs/ai/plan.md` § Dynamic User Roles & Permissions Management.
+  - Added missing RBAC permissions (`ROLE:UPDATE`, `CATEGORY:DELETE`, `BRAND:DELETE`, `PRODUCT:DELETE`, `PRODUCT:EXPORT`, `PURCHASE_ORDER:*`, `TRANSFER:*`, `EXPENSE:*`) in `prisma/seed/rbac/index.ts` (86 total permissions across 26 modules) and updated `productDeleteRoutes` to require `PRODUCT:DELETE`.
+  - Added `GET /admin/staff/permissions/read` (`PERMISSION:READ`) and `PUT /admin/staff/roles/update/:id` (`ROLE:UPDATE`, with `403` lock on `SUPER_ADMIN` + audit logging) in `src/routes/admin/staff/roles.ts`; guaranteed `SUPER_ADMIN` always resolves all catalog permissions in `src/services/auth/sessionService.ts`.
+  - Verified: `./node_modules/.bin/tsc --noEmit` exited with `0` and `npm run db:seed` ensured `roles=6, permissions=86`.
+
 - **[2026-12-17 18:20 +05:30] Product hard-delete cascades everything**
   - Permanent/bulk delete purges return lines, sale allocations/items, cafe menu, offer links, then inventory + SKU. No more skip for POS history.
 
