@@ -1,0 +1,11 @@
+-- Intentionally no-op.
+-- This migration name remains for history continuity after a bad conflicting
+-- ERP-domain SQL script failed on databases that already had Phase 1 / 4A applied
+-- (e.g. type "ProductUnit" already exists). Canonical schema comes from:
+--   20261214173000_phase1_erp_foundation
+--   20261214180000_phase1_handoff_alignment
+--   20261214190000_require_explicit_legacy_grant_review
+--   20261215010000_phase4a_inventory_foundation
+-- Offers/coupons are added by:
+--   20261215063834_add_offers_and_discounts
+SELECT 1;

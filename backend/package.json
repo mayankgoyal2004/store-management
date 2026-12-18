@@ -1,0 +1,63 @@
+{
+  "name": "ts-backend-framework",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "app.js",
+  "scripts": {
+    "dev": "tsx --watch ./src/bin/www.ts | pino-pretty -t 'HH:MM:ss Z' -i pid,hostname",
+    "start": "node ./dist/src/bin/www.js",
+    "db:seed": "tsx ./prisma/seed/index.ts",
+    "db:seed:prod": "tsx ./prisma/seed/index.ts --prod --bootstrap-admin",
+    "db:seed:demo": "tsx ./prisma/seed/index.ts --demo",
+    "db:migrate": "prisma migrate dev",
+    "db:reset": "prisma migrate reset",
+    "db:deploy": "prisma migrate deploy",
+    "db:status": "prisma migrate status",
+    "db:generate": "prisma generate",
+    "prisma:studio": "prisma studio",
+    "build": "tsc",
+    "test:smoke": "node ./dist/src/test/smoke/startup.js",
+    "production": "mkdir -p .pm2-logs && pm2 startOrRestart ecosystem.config.cjs --env production --only store-erp-backend --update-env"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.0.2",
+    "@fastify/cors": "^11.1.0",
+    "@fastify/env": "^5.0.3",
+    "@fastify/formbody": "^8.0.2",
+    "@fastify/jwt": "^10.0.0",
+    "@fastify/static": "^8.3.0",
+    "@fastify/swagger": "^9.6.1",
+    "@fastify/swagger-ui": "^5.2.3",
+    "@fastify/view": "^11.1.1",
+    "@mgcrea/fastify-request-logger": "^1.9.1",
+    "@mgcrea/pino-pretty-compact": "^1.4.2",
+    "@prisma/adapter-pg": "^7.9.1",
+    "@prisma/client": "^7.9.1",
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^17.4.2",
+    "fastify": "^5.6.2",
+    "kafkajs": "^2.2.4",
+    "nanoid": "^6.0.2",
+    "pg": "^8.22.0",
+    "winston": "^3.17.0",
+    "winston-daily-rotate-file": "^5.0.0",
+    "zod": "^4.1.13"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "@types/pg": "^8.20.3",
+    "prisma": "^7.9.1",
+    "pug": "^3.0.3",
+    "ts-node": "^10.9.2",
+    "ts-node-dev": "^2.0.0",
+    "tsx": "^4.23.1",
+    "typescript": "^5.9.3"
+  },
+  "allowScripts": {
+    "prisma@7.9.1": true,
+    "@prisma/engines@7.9.1": true
+  }
+}
