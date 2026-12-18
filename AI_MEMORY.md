@@ -1,6 +1,6 @@
 # AI Project Memory (`store-erp`)
 
-_Last updated: 2026-12-17 15:20 +05:30_
+_Last updated: 2026-12-18 12:13 +05:30_
 
 ## 1. Repository & Environment Baseline
 
@@ -10,6 +10,7 @@ _Last updated: 2026-12-17 15:20 +05:30_
   - `static-ui/` — Read-only frontend reference copy. The active dashboard adds login and changes the shell, command palette, router and Zustand store for demo sessions. The remaining page sources match.
   - `dashboard/` — Active React/Vite/TS frontend (`freshmart-grocery-erp`).
   - `backend/` — Active Fastify/Prisma/PostgreSQL backend (`ts-backend-framework` starter).
+  - `print-service/` — Local Electron silent thermal print microservice (`127.0.0.1:7676`, adapted from `Churi-House/churi-print-service`, user-approved top-level folder) supporting Grocery/Cafe receipts, Cafe KOT, multi-copy silent print, and Windows paper detection; `dashboard/src/lib/printService.ts` falls back to browser iframe printing when offline. Auth `/admin/auth/{login,me}` also return org `receiptHeader`, `receiptFooter`, `printerWidth`, `printCopies`, `autoPrintReceipt`, `tagline`, and `phone` on `organization`.
 - **Initial coding environment snapshot (2026-12-14 15:21 +05:30):**
   - Node `v24.16.0`, npm `11.17.0`, `/usr/bin/psql` available; no `docker`, `pm2`, or global `prisma`/`tsx` on `PATH`.
   - `backend/node_modules` is installed (`./node_modules/.bin/tsc --noEmit` exits `0`).

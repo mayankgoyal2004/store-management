@@ -28,9 +28,16 @@ export interface ApiOrganization {
   name: string;
   brandName?: string | null;
   brandLogoUrl?: string | null;
+  tagline?: string | null;
+  phone?: string | null;
   currency: string;
   timezone: string;
   businessDayCutoffMinute?: number | null;
+  receiptHeader?: string | null;
+  receiptFooter?: string | null;
+  printerWidth?: '58mm' | '80mm';
+  printCopies?: number;
+  autoPrintReceipt?: boolean;
 }
 
 export interface ApiSystemSettings {

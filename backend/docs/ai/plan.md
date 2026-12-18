@@ -222,7 +222,6 @@ The first implementation deliverable is a reviewed relationship diagram and fiel
 - Future: webhook/order ingest writing `externalOrderId` and calling the same sale pipeline with channel ≠ `COUNTER`
 - Not in C1: modifiers/BOM, tables, KOT, live aggregator APIs
 
-
 ## [2026-12-18] Dynamic User Roles & Permissions Management
 
 - **RBAC Catalog (`prisma/seed/rbac/index.ts`):** Ensure all 26 `Resource` modules and module actions are represented in `PERMISSION_CATALOG`, including missing `ROLE:UPDATE` (`role.update`), `PRODUCT:DELETE`, `PRODUCT:EXPORT`, `CATEGORY:DELETE`, `BRAND:DELETE`, plus `PURCHASE_ORDER`, `TRANSFER`, and `EXPENSE` permissions.
@@ -231,3 +230,7 @@ The first implementation deliverable is a reviewed relationship diagram and fiel
   - `GET /admin/staff/permissions/read` (`PERMISSION:READ`) — returns full permission catalog (`id`, `resource`, `action`, `name`, `key`, `description`).
   - `GET /admin/staff/roles/read` (`ROLE:READ`) — returns active roles with `isLocked` (`roleType === "SUPER_ADMIN"`) and granted permissions.
   - `PUT /admin/staff/roles/update/:id` (`ROLE:UPDATE`) — updates non-locked role's `RolePermission` mappings transactionally with audit logging.
+
+## [2026-12-18] Auth Session Receipt/Printer Preferences + Print Service Alignment
+
+- Expose non-sensitive receipt/printer preferences (`tagline`, `phone`, `receiptHeader`, `receiptFooter`, `printerWidth`, `printCopies`, `autoPrintReceipt`) on `organization` in `GET /admin/auth/me` and `POST /admin/auth/login` so store cashiers (who do not hold `SETTING:READ`) receive org receipt/printer configuration (`printerWidth`, `printCopies`, `autoPrintReceipt`, `receiptHeader`, `receiptFooter`) for the local `print-service/` thermal print integration.

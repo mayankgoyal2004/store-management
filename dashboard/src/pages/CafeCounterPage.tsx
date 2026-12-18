@@ -8,8 +8,10 @@ import {
   Lock,
   Minus,
   Plus,
+  Printer,
   Trash2,
   Unlock,
+  Utensils,
   Wallet,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -22,6 +24,13 @@ import { Input, Select } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Dialog } from '@/components/ui/dialog';
 import { VegBadge } from '@/components/ui/veg-badge';
+import { SaleReceiptDialog } from '@/components/pos/SaleReceiptDialog';
+import {
+  isPrintServiceRunning,
+  printThermalKot,
+  printThermalReceipt,
+  type KotLineInput,
+} from '@/lib/printService';
 import { cn, formatINR } from '@/lib/utils';
 
 interface CafeCartLine {
@@ -59,7 +68,7 @@ function newIdempotencyKey(prefix: string) {
 
 export function CafeCounterPage() {
   const queryClient = useQueryClient();
-  const { accessibleStores, activeStoreId, hasApiPermission } = useErpStore();
+  const { organization, accessibleStores, activeStoreId, hasApiPermission } = useErpStore();
   const cafeStores = accessibleStores.filter((s) => s.cafeEnabled);
   const storeId =
     activeStoreId && activeStoreId !== 'ALL' && cafeStores.some((s) => s.id === activeStoreId)
@@ -82,6 +91,8 @@ export function CafeCounterPage() {
   const [cashEventReason, setCashEventReason] = React.useState('');
   const [registerModalOpen, setRegisterModalOpen] = React.useState(false);
   const [lastSale, setLastSale] = React.useState<ApiSale | null>(null);
+  const [receiptSale, setReceiptSale] = React.useState<ApiSale | null>(null);
+  const [lastKotLines, setLastKotLines] = React.useState<KotLineInput[]>([]);
   const [customizeItem, setCustomizeItem] = React.useState<ApiCafeBoardItem | null>(null);
   const [pickVariantId, setPickVariantId] = React.useState<string>('');
   const [pickAddons, setPickAddons] = React.useState<Record<string, number>>({});
@@ -272,8 +283,31 @@ export function CafeCounterPage() {
     },
     onSuccess: async (res) => {
       toast.success(`Invoice ${res.data.documentNo}`);
+      const kotLines: KotLineInput[] = cart.map((l) => ({
+        name: l.item.displayName,
+        qty: l.quantity,
+        is_veg: l.item.isVeg !== false,
+        variantName: l.item.variants?.find((v) => v.id === l.variantId)?.name,
+        addons: l.addons.map((a) => ({
+          name: l.item.addons?.find((x) => x.id === a.addonId)?.name || 'Addon',
+          quantity: a.quantity,
+        })),
+      }));
+      setLastKotLines(kotLines);
       setLastSale(res.data);
+      setReceiptSale(res.data);
       setCart([]);
+      if (organization?.autoPrintReceipt) {
+        if (await isPrintServiceRunning()) {
+          try {
+            await printThermalReceipt({ sale: res.data, organization });
+            await printThermalKot({ sale: res.data, organization, kotItems: kotLines });
+            toast.success(`Printed receipt & KOT for ${res.data.documentNo}`);
+          } catch (err) {
+            toast.error(err instanceof Error ? err.message : 'Auto-print failed');
+          }
+        }
+      }
       await queryClient.invalidateQueries({ queryKey: ['pos-registers', storeId] });
     },
     onError: (err) => toast.error(err instanceof ApiError ? err.message : 'Checkout failed'),
@@ -536,10 +570,46 @@ export function CafeCounterPage() {
               {checkoutMut.isPending ? 'Charging…' : `Charge ${formatINR(payableTotal)}`}
             </Button>
             {lastSale && (
-              <p className="text-[11px] text-muted-foreground text-center">
-                Last: {lastSale.documentNo} · {formatINR(lastSale.grandTotal)}
-                {lastSale.serviceMode ? ` · ${lastSale.serviceMode}` : ''}
-              </p>
+              <div className="space-y-1.5 pt-1">
+                <p className="text-[11px] text-muted-foreground text-center">
+                  Last: {lastSale.documentNo} · {formatINR(lastSale.grandTotal)}
+                  {lastSale.serviceMode ? ` · ${lastSale.serviceMode}` : ''}
+                </p>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setReceiptSale(lastSale)}
+                  >
+                    <Printer className="h-3.5 w-3.5" /> Receipt
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      void printThermalKot({
+                        sale: lastSale,
+                        organization,
+                        kotItems: lastKotLines.length ? lastKotLines : undefined,
+                      })
+                        .then((r) =>
+                          toast.success(
+                            r.tier === 'electron'
+                              ? `Sent KOT for ${lastSale.documentNo}`
+                              : 'Opened browser print dialog for KOT'
+                          )
+                        )
+                        .catch((err) =>
+                          toast.error(err instanceof Error ? err.message : 'KOT print failed')
+                        )
+                    }
+                  >
+                    <Utensils className="h-3.5 w-3.5" /> Print KOT
+                  </Button>
+                </div>
+              </div>
             )}
           </div>
         </aside>
@@ -760,6 +830,14 @@ export function CafeCounterPage() {
           </div>
         )}
       </Dialog>
+      <SaleReceiptDialog
+        sale={receiptSale}
+        organization={organization}
+        onClose={() => setReceiptSale(null)}
+        titlePrefix="Cafe Invoice"
+        showKotButton
+        kotItems={receiptSale?.id === lastSale?.id ? lastKotLines : undefined}
+      />
     </div>
   );
 }
