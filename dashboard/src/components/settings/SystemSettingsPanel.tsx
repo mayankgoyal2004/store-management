@@ -25,6 +25,8 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input, Select } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { SilentPrintSetup } from '@/components/settings/SilentPrintSetup';
+import { useErpStore } from '@/store/useErpStore';
 import type { ApiSystemSettings } from '@/types/api';
 
 export type SettingsFormState = {
@@ -255,6 +257,7 @@ export function SystemSettingsPanel({
   onSave,
   canManageRoles,
 }: Props) {
+  const organization = useErpStore((s) => s.organization);
   const logoInputRef = React.useRef<HTMLInputElement>(null);
   const [activeSection, setActiveSection] = React.useState<string>('business');
 
@@ -718,6 +721,7 @@ export function SystemSettingsPanel({
                 ))}
               </Select>
             </Field>
+            <SilentPrintSetup organization={organization} />
           </SectionShell>
 
           <SectionShell

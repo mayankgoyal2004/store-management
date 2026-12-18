@@ -4,6 +4,10 @@
 
 ## Completed Log
 
+- **[2026-12-18 12:13 +05:30] Expose receipt/printer preferences in auth session organization (`@mention: backend/docs/ai/plan.md#2026-12-18-auth-session-receiptprinter-preferences--print-service-alignment`)**
+  - Updated `src/routes/admin/auth/login.ts` and `src/routes/admin/auth/me.ts` to include `tagline`, `phone`, `receiptHeader`, `receiptFooter`, `printerWidth`, `printCopies`, and `autoPrintReceipt` on `organization` so cashiers without `SETTING:READ` receive receipt/print config.
+  - Verified with `./node_modules/.bin/tsc.cmd --noEmit` (exit `0`).
+
 - **[2026-12-17 18:20 +05:30] Product hard-delete cascades everything**
   - Permanent/bulk delete purges return lines, sale allocations/items, cafe menu, offer links, then inventory + SKU. No more skip for POS history.
 

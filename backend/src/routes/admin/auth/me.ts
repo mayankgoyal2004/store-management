@@ -15,17 +15,24 @@ async function adminMeRoutes(fastify: FastifyInstance) {
         const auth = request.auth!;
         const org = await fastify.prisma.organization.findUniqueOrThrow({
           where: { id: auth.organizationId },
-          select: {
-            id: true,
-            code: true,
-            name: true,
-            brandName: true,
-            brandLogoUrl: true,
-            currency: true,
-            timezone: true,
-            businessDayCutoffMinute: true,
-          },
-        });
+            select: {
+              id: true,
+              code: true,
+              name: true,
+              brandName: true,
+              brandLogoUrl: true,
+              tagline: true,
+              phone: true,
+              currency: true,
+              timezone: true,
+              businessDayCutoffMinute: true,
+              receiptHeader: true,
+              receiptFooter: true,
+              printerWidth: true,
+              printCopies: true,
+              autoPrintReceipt: true,
+            },
+          });
 
         return reply.send({
           success: true,
@@ -42,9 +49,16 @@ async function adminMeRoutes(fastify: FastifyInstance) {
               name: org.name,
               brandName: org.brandName?.trim() || org.name,
               brandLogoUrl: org.brandLogoUrl,
+              tagline: org.tagline,
+              phone: org.phone,
               currency: org.currency,
               timezone: org.timezone,
               businessDayCutoffMinute: org.businessDayCutoffMinute,
+              receiptHeader: org.receiptHeader,
+              receiptFooter: org.receiptFooter,
+              printerWidth: org.printerWidth as "58mm" | "80mm",
+              printCopies: org.printCopies,
+              autoPrintReceipt: org.autoPrintReceipt,
             },
             isOrgWide: auth.isOrgWide,
             orgRoles: auth.orgRoles,

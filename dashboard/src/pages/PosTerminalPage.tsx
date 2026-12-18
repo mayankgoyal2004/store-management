@@ -37,6 +37,8 @@ import {
   ApiTenderMethod,
 } from '@/types/api';
 import { BarcodeScanInput } from '@/components/barcode/BarcodeScanInput';
+import { SaleReceiptDialog } from '@/components/pos/SaleReceiptDialog';
+import { isPrintServiceRunning, printThermalReceipt } from '@/lib/printService';
 import { Button } from '@/components/ui/button';
 import { Input, Select } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -162,7 +164,7 @@ async function fetchAllPages<T>(
 
 export function PosTerminalPage() {
   const queryClient = useQueryClient();
-  const { authUser, accessibleStores, activeStoreId, setActiveStore, hasApiPermission } = useErpStore();
+  const { authUser, organization, accessibleStores, activeStoreId, setActiveStore, hasApiPermission } = useErpStore();
 
   const storeId =
     activeStoreId && activeStoreId !== 'ALL' ? activeStoreId : accessibleStores[0]?.id || '';
@@ -615,6 +617,18 @@ export function PosTerminalPage() {
       setPayRef('');
       setCheckoutOpen(false);
       toast.success(`Invoice ${res.data.documentNo} completed!`);
+      if (organization?.autoPrintReceipt) {
+        void (async () => {
+          if (await isPrintServiceRunning()) {
+            try {
+              await printThermalReceipt({ sale: res.data, organization });
+              toast.success(`Printed ${res.data.documentNo} to thermal printer`);
+            } catch (err) {
+              toast.error(err instanceof Error ? err.message : 'Auto-print failed');
+            }
+          }
+        })();
+      }
       void queryClient.invalidateQueries({ queryKey: ['pos-stock-balances'] });
       void queryClient.invalidateQueries({ queryKey: ['pos-registers'] });
       void queryClient.invalidateQueries({ queryKey: ['pos-sales'] });
@@ -1790,87 +1804,12 @@ export function PosTerminalPage() {
       </Dialog>
 
       {/* Thermal Receipt Preview & Print */}
-      <Dialog
-        open={Boolean(receiptSale)}
+      <SaleReceiptDialog
+        sale={receiptSale}
+        organization={organization}
         onClose={() => setReceiptSale(null)}
-        title={`Tax Invoice — ${receiptSale?.documentNo || ''}`}
-      >
-        {receiptSale && (
-          <div className="space-y-3 text-xs font-mono">
-            <div className="text-center border-b border-dashed border-border pb-2">
-              <div className="text-sm font-bold">{receiptSale.sellerNameSnapshot}</div>
-              <div className="text-[11px]">{receiptSale.sellerAddressSnapshot}</div>
-              {receiptSale.sellerGstinSnapshot && (
-                <div className="text-[11px]">GSTIN: {receiptSale.sellerGstinSnapshot}</div>
-              )}
-              <div className="text-[11px]">
-                Inv: {receiptSale.documentNo} · {formatDateTime(receiptSale.occurredAt)}
-              </div>
-              <div className="text-[11px]">Cashier: {receiptSale.cashierNameSnapshot}</div>
-              {receiptSale.customer && (
-                <div className="text-[11px]">
-                  Customer: {receiptSale.customer.name} ({receiptSale.customer.phone})
-                </div>
-              )}
-            </div>
-            <div className="divide-y divide-dashed divide-border">
-              {receiptSale.items.map((it) => (
-                <div key={it.id} className="flex justify-between py-1">
-                  <span>
-                    {it.nameSnapshot} × {it.quantity} {it.unitSnapshot}
-                  </span>
-                  <span>{formatINR(it.lineTotal)}</span>
-                </div>
-              ))}
-            </div>
-            <div className="border-t border-dashed border-border pt-2 space-y-1">
-              <div className="flex justify-between">
-                <span>Subtotal (incl. GST)</span>
-                <span>{formatINR(receiptSale.subtotal)}</span>
-              </div>
-              {receiptSale.invoiceDiscount > 0 && (
-                <div className="flex justify-between">
-                  <span>Discount {receiptSale.couponCode ? `(${receiptSale.couponCode})` : ''}</span>
-                  <span>-{formatINR(receiptSale.invoiceDiscount)}</span>
-                </div>
-              )}
-              <div className="flex justify-between">
-                <span>Included GST</span>
-                <span>{formatINR(receiptSale.taxTotal)}</span>
-              </div>
-              <div className="flex justify-between text-[10px] text-muted-foreground pl-1">
-                <span>CGST</span>
-                <span>{formatINR(Number((receiptSale.taxTotal / 2).toFixed(2)))}</span>
-              </div>
-              <div className="flex justify-between text-[10px] text-muted-foreground pl-1">
-                <span>SGST</span>
-                <span>
-                  {formatINR(
-                    Number((receiptSale.taxTotal - Number((receiptSale.taxTotal / 2).toFixed(2))).toFixed(2))
-                  )}
-                </span>
-              </div>
-              <div className="flex justify-between font-bold text-sm">
-                <span>GRAND TOTAL</span>
-                <span>{formatINR(receiptSale.grandTotal)}</span>
-              </div>
-              <div className="flex justify-between text-[11px] text-muted-foreground">
-                <span>Paid ({receiptSale.payments.map((p) => p.method).join('+')})</span>
-                <span>
-                  {formatINR(receiptSale.paidTotal)}
-                  {receiptSale.changeGiven > 0 ? ` (Change ${formatINR(receiptSale.changeGiven)})` : ''}
-                </span>
-              </div>
-            </div>
-            <div className="text-center text-[10px] text-muted-foreground pt-2 border-t border-dashed border-border">
-              Thank you for shopping at 24 Seven!
-            </div>
-            <Button className="w-full no-print" onClick={() => window.print()}>
-              <Printer className="h-4 w-4" /> Print Receipt
-            </Button>
-          </div>
-        )}
-      </Dialog>
+        titlePrefix="Tax Invoice"
+      />
     </div>
   );
 }

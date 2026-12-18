@@ -7,6 +7,7 @@ import { useOutletScope } from '@/hooks/useOutletScope';
 import { erpApi } from '@/services/erpApi';
 import { ApiError } from '@/services/apiClient';
 import { ApiReturnDisposition, ApiSale } from '@/types/api';
+import { SaleReceiptDialog } from '@/components/pos/SaleReceiptDialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { OutletScopeHint } from '@/components/ui/outlet-scope-hint';
@@ -22,7 +23,7 @@ export function SalesReturnsPage({
   salesModule?: 'ALL' | 'GROCERY' | 'CAFE';
 }) {
   const queryClient = useQueryClient();
-  const { authUser, accessibleStores, hasApiPermission } = useErpStore();
+  const { authUser, organization, accessibleStores, hasApiPermission } = useErpStore();
   const {
     scopedStoreId: shellStoreId,
     isAllOutlets,
@@ -759,53 +760,13 @@ export function SalesReturnsPage({
       </Dialog>
 
       {/* Receipt Reprint Modal */}
-      <Dialog
-        open={Boolean(receiptSale)}
+      <SaleReceiptDialog
+        sale={receiptSale}
+        organization={organization}
         onClose={() => setReceiptSale(null)}
-        title={`Invoice Receipt — ${receiptSale?.documentNo || ''}`}
-      >
-        {receiptSale && (
-          <div className="space-y-3 text-xs font-mono">
-            <div className="text-center border-b border-dashed border-border pb-2">
-              <div className="text-sm font-bold">{receiptSale.sellerNameSnapshot}</div>
-              <div className="text-[11px]">{receiptSale.sellerAddressSnapshot}</div>
-              {receiptSale.sellerGstinSnapshot && (
-                <div className="text-[11px]">GSTIN: {receiptSale.sellerGstinSnapshot}</div>
-              )}
-              <div className="text-[11px]">
-                {receiptSale.documentNo} · {formatDateTime(receiptSale.occurredAt)}
-                {receiptSale.register?.code ? ` · ${receiptSale.register.code}` : ''}
-              </div>
-              {receiptSale.cashierNameSnapshot && (
-                <div className="text-[11px]">Cashier: {receiptSale.cashierNameSnapshot}</div>
-              )}
-            </div>
-            <div className="divide-y divide-dashed divide-border">
-              {receiptSale.items.map((it) => (
-                <div key={it.id} className="flex justify-between py-1">
-                  <span>
-                    {it.nameSnapshot} × {it.quantity} {it.unitSnapshot}
-                  </span>
-                  <span>{formatINR(it.lineTotal)}</span>
-                </div>
-              ))}
-            </div>
-            <div className="border-t border-dashed border-border pt-2 space-y-1">
-              <div className="flex justify-between">
-                <span>Included GST</span>
-                <span>{formatINR(receiptSale.taxTotal)}</span>
-              </div>
-              <div className="flex justify-between font-bold text-sm">
-                <span>GRAND TOTAL</span>
-                <span>{formatINR(receiptSale.grandTotal)}</span>
-              </div>
-            </div>
-            <Button className="w-full no-print" onClick={() => window.print()}>
-              <Printer className="h-4 w-4" /> Print Receipt
-            </Button>
-          </div>
-        )}
-      </Dialog>
+        titlePrefix="Invoice Receipt"
+        showKotButton={Boolean(receiptSale?.serviceMode)}
+      />
     </div>
   );
 }

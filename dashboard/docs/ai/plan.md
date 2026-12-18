@@ -100,3 +100,15 @@ The existing demo login implementation is recorded in the [dashboard task log](c
 ## [2026-12-15] Customers Module Live API Integration
 
 - `CustomersOffersPage` customers directory: React Hook Form + Zod validation, `222-222-2222` phone mask, server `page`/`limit`/`search` with debounce, Active / Recycle Bin tabs, and `RowActionsMenu` (Edit / Move to Recycle Bin / Restore). Customer code is server-generated; membership tier is not shown on create/edit. Offers remain deferred until their endpoints are ready.
+
+## [2026-12-18] Silent Thermal Print Service (`print-service/`) & Dashboard Integration
+
+- **Desktop print service (`print-service/`):** Adapted from `Churi-House/churi-print-service` (Electron tray app listening on `http://127.0.0.1:7676` with `/status`, `/printers`, `/print`, `/config`, PNA/CORS headers, and Windows thermal paper capability detection). Rebranded for FreshMart / 24Seven ERP and enhanced to support:
+  - Grocery & Cafe Tax Invoice receipts (`buildReceiptHtml`) with inclusive/exclusive GST breakdown (CGST/SGST), item units/discounts, packaging charges, round-off, split tenders, paid/change amounts, receipt header/footer, logo, and multi-copy silent printing (`copies` 1–5).
+  - Cafe KOT (`buildKOTHtml`) for DINE-IN / TAKEAWAY counter orders with variants/add-ons and notes.
+- **Dashboard integration (`dashboard/`):**
+  - Env & config: optional `VITE_PRINT_SERVICE_URL` (default `http://127.0.0.1:7676`) and `VITE_PRINT_SERVICE_DOWNLOAD_URL` in `.env.example` and `src/vite-env.d.ts`.
+  - Print client (`src/lib/printService.ts`): 2-tier fallback (**Electron silent print** on port 7676 -> **browser iframe print dialog fallback**, no QZ Tray) plus `ApiSale` & Cafe KOT payload builders.
+  - Shared receipt & KOT dialog (`src/components/pos/SaleReceiptDialog.tsx`): replaces duplicated receipt modals in `PosTerminalPage.tsx` and `SalesReturnsPage.tsx`, adds receipt + KOT printing to `CafeCounterPage.tsx`, and honors `printerWidth` (`58mm`/`80mm`), `printCopies`, `autoPrintReceipt`, `receiptHeader`, and `receiptFooter`.
+  - Settings UI (`src/components/settings/SystemSettingsPanel.tsx`): adds a Silent Print Service card inside `#printer` for live status check, receipt/KOT printer selection, save config, test Receipt/KOT print, and offline/HTTPS PNA setup instructions.
+  - Auth session org prefs (`backend/src/routes/admin/auth/{login,me}.ts` + `ApiOrganization`): exposes non-sensitive receipt/printer preferences (`tagline`, `phone`, `receiptHeader`, `receiptFooter`, `printerWidth`, `printCopies`, `autoPrintReceipt`) on `organization` so cashiers without `SETTING:READ` also honor org print settings.

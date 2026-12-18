@@ -3,3 +3,6 @@ node_modules
 .env
 
 dist
+
+# Built Electron installer exceeds GitHub's 100 MB file limit; distribute via GitHub Releases / VPS
+public/downloads/*.exe

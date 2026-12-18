@@ -221,3 +221,7 @@ The first implementation deliverable is a reviewed relationship diagram and fiel
 - Price book already holds `SWIGGY`/`ZOMATO` + `DELIVERY`
 - Future: webhook/order ingest writing `externalOrderId` and calling the same sale pipeline with channel ≠ `COUNTER`
 - Not in C1: modifiers/BOM, tables, KOT, live aggregator APIs
+
+## [2026-12-18] Auth Session Receipt/Printer Preferences + Print Service Alignment
+
+- Expose non-sensitive receipt/printer preferences (`tagline`, `phone`, `receiptHeader`, `receiptFooter`, `printerWidth`, `printCopies`, `autoPrintReceipt`) on `organization` in `GET /admin/auth/me` and `POST /admin/auth/login` so store cashiers (who do not hold `SETTING:READ`) receive org receipt/printer configuration (`printerWidth`, `printCopies`, `autoPrintReceipt`, `receiptHeader`, `receiptFooter`) for the local `print-service/` thermal print integration.

@@ -1,0 +1,57 @@
+{
+  "name": "freshmart-print-service",
+  "version": "1.0.0",
+  "description": "FreshMart ERP & POS silent thermal print microservice — Electron",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "test": "node --test test/*.test.cjs",
+    "build:mac": "electron-builder --mac",
+    "build:linux": "electron-builder --linux",
+    "build:win": "electron-builder --win --x64 && node -e \"const fs=require('fs');const path=require('path');fs.mkdirSync('../dashboard/public/downloads',{recursive:true});const dist='dist';const exe=fs.readdirSync(dist).find(f=>f.endsWith('.exe'));if(!exe)throw new Error('No .exe found in dist');fs.copyFileSync(path.join(dist,exe),'../dashboard/public/downloads/FreshMartPrintService-Setup.exe')\""
+  },
+  "build": {
+    "appId": "com.freshmart.printservice",
+    "productName": "FreshMart Print Service",
+    "copyright": "© 2026 FreshMart Retail Technologies",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "assets/icon.png"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": false,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true
+    },
+    "extraResources": [
+      {
+        "from": "assets",
+        "to": "assets"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-store": "^8.1.0"
+  },
+  "devDependencies": {
+    "electron": "^43.2.0",
+    "electron-builder": "^24.13.3"
+  },
+  "author": "FreshMart Retail Technologies",
+  "license": "UNLICENSED",
+  "private": true
+}

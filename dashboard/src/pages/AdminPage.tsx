@@ -120,6 +120,13 @@ export function AdminPage({ initialTab = 'audit' }: { initialTab?: 'notification
         name: saved.businessName,
         brandName: saved.brandName,
         brandLogoUrl: saved.brandLogoUrl,
+        tagline: saved.tagline,
+        phone: saved.phone,
+        receiptHeader: saved.receiptHeader,
+        receiptFooter: saved.receiptFooter,
+        printerWidth: saved.printerWidth,
+        printCopies: saved.printCopies,
+        autoPrintReceipt: saved.autoPrintReceipt,
       });
       setForm(toSettingsForm(saved));
       toast.success('System settings saved.');

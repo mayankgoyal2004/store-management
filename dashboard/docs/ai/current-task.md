@@ -4,6 +4,20 @@
 
 ## Completed Log
 
+- **[2026-12-18 13:02 +05:30] Fixed first-print thermal paper detection & left-edge clipping in `print-service/`**
+  - Updated `print-service/src/paperDetection.js`: added `.NET System.Drawing.Printing.PrinterSettings` GDI probe (`parseGdiPrinterMetrics`, `mergeWindowsProbeEntry`), increased PowerShell timeouts (`5000ms` / `8000ms`), shared `inFlightWarmup` across first-print queries, and added `resolvePaperProfileForPrinter` to clamp fixed `80mm` settings to narrower driver printable bounds.
+  - Updated `print-service/src/main.js` and `print-service/src/templates.js`: forward `originWidthMm` (`HardMarginX` / `psk:OriginWidth`), apply safe `margin-left` when hardware left margin is reported, and center narrower `body` (`margin: 0 auto`) inside wider `@page` bounds instead of pinning at `x = 0`.
+  - Verified with `node --check` and `cd print-service && npm test` (4/4 passed).
+
+- **[2026-12-18 12:28 +05:30] Updated `print-service` branding icon/logo**
+  - Converted user-provided logo (`WhatsApp Image 2026-12-18 at 12.18.08 PM.jpeg`) to `print-service/assets/icon.png` (`256x256`) and multi-size `print-service/assets/icon.ico` (`16, 32, 48, 64, 128, 256`) for Windows tray, installer, and `print-service/src/settings.html` header.
+
+- **[2026-12-18 12:13 +05:30] Silent thermal print service (`print-service/`) & dashboard POS/Cafe/Settings integration (`@mention: dashboard/docs/ai/plan.md#2026-12-18-silent-thermal-print-service-print-service--dashboard-integration`)**
+  - Created `print-service/` adapted from `Churi-House/churi-print-service` (Electron tray HTTP service on `http://127.0.0.1:7676` with `/status`, `/printers`, `/print`, `/config`, Windows thermal paper detection, Grocery/Cafe receipt + KOT templates, and multi-copy silent print). Verified `cd print-service && npm test` (3/3 passed).
+  - Added `src/lib/printService.ts` (Electron silent print -> browser iframe thermal fallback, no QZ Tray), `src/components/pos/SaleReceiptDialog.tsx`, and `src/components/settings/SilentPrintSetup.tsx`, plus optional `VITE_PRINT_SERVICE_URL` / `VITE_PRINT_SERVICE_DOWNLOAD_URL` in `.env.example` & `src/vite-env.d.ts`.
+  - Wired `PosTerminalPage.tsx` (auto-print + receipt dialog), `CafeCounterPage.tsx` (receipt + KOT + auto-print), `SalesReturnsPage.tsx` (receipt/KOT reprint), `SystemSettingsPanel.tsx` (Printer Setup UI), and `AdminPage.tsx` / `types/api.ts` (synced org receipt/printer prefs).
+  - Verified with `cd dashboard && npm run build` (`tsc && vite build`, exit `0`).
+
 - **[2026-12-17 18:20 +05:30] Product delete: no POS-history skip**
   - Confirm dialogs warn that sale/return lines + menu/offers are removed with the SKU.
 
